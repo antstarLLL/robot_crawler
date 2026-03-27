@@ -1,0 +1,2 @@
+target_name,source_url,jump_path,final_download_url,status,notes
+bones,https://bones.studio/how-we-build,"[""https://bones.studio/how-we-build"", ""https://huggingface.co/datasets/bones-studio/seed""]",https://huggingface.co/datasets/bones-studio/seed,FoundHostingPage,BONES-SEED deterministic selection

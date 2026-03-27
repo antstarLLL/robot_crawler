@@ -1,0 +1,7 @@
+playwright
+beautifulsoup4
+pandas
+loguru
+gradio
+pyyaml
+huggingface_hub

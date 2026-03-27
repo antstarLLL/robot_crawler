@@ -1,0 +1,5 @@
+target_name,source_url,jump_path,final_download_url,status,notes
+bones,https://bones.studio/how-we-build,"[""https://bones.studio/how-we-build""]",,Error,"Unhandled exception: Page.goto: Timeout 45000ms exceeded.
+Call log:
+  - navigating to ""https://huggingface.co/bones-studio"", waiting until ""domcontentloaded""
+"

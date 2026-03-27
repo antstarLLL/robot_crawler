@@ -1,0 +1,5 @@
+entry_id,target_name,source_url,page_title,meta_description,readme_text,extra_metadata,candidate_hosting_urls,related_page_urls,selected_for_deep,fetch_status,fetch_notes,fetched_at_utc,readme_preview
+3587d9030b8d26d3,semantic,https://huggingface.co/datasets/bones-studio/seed,,,,{},[],[],False,Error,"Page.goto: Timeout 22500ms exceeded.
+Call log:
+  - navigating to ""https://huggingface.co/datasets/bones-studio/seed"", waiting until ""commit""
+",2026-03-27T08:06:43.603053+00:00,

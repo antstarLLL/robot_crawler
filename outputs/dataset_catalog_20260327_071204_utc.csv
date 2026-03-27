@@ -1,0 +1,461 @@
+entry_id,target_name,source_url,page_title,meta_description,readme_text,extra_metadata,candidate_hosting_urls,related_page_urls,selected_for_deep,fetch_status,fetch_notes,fetched_at_utc,readme_preview
+0f3d9256314be411,bones,https://bones.studio/how-we-build,How We Build | Bones Studio,"Designed, Captured, and Labeled In-House","/ THE FACILITY
+DESIGNED, CAPTURED, AND LABELED 
+IN-HOUSE
+Every dataset we deliver is built from scratch in our own facility, by our own team, using our own protocols. Full control from concept to delivery.
+
+FULL MULTIMODAL INFRASTRUCTURE
+
+OPTICAL MOTION CAPTURE
+
+FACE CAPTURE
+
+FINGER CAPTURE
+
+REFERENCE CAMERAS
+
+AUDIO
+
+3D SCANNING
+
+DATA PRODUCTION AT SCALE
+
+TWO PARALLEL STAGES
+
+LABELING TEAM
+
+QA TEAM
+
+SET DESIGN
+
+TEAM PERFORMERS DATABASE
+
+MOTION DIRECTORS
+
+BATTLE-TESTED PIPELINE.
+
+6+ YEARS POWERING ML
+
+PROPRIETARY AUTOMATION
+
+SCALE LAB PRECISION
+
+HUMAN-TO-ROBOT RETARGETING
+
+ENTERPRISE DELIVERY
+
+END TO END PIEPELINES
+
+/ STEP 1 - DESIGN
+EVERY 
+DATASET STARTS WITH A PLAN
+
+Our motion directors design every recording session and work on set to ensure the authenticity of movement, emotion, and natural behavior
+
+/ STEP 2 - CAPTURE
+EVERY SIGNAL. EVERY FRAME. 
+PERFECTLY SYNCED
+
+OPTICAL MOTION CAPTURE (VICON)
+
+BODY
+FINGERS
+FACE
+VIDEO
+AUDIO
+BODY MODELS
+FACE SCANS
+PROPS MODELS
+/ STEP 2.5 - SCENE RECONSTRUCTION
+WE DON’T JUST CAPTURE THE HUMAN ‑ WE CAPTURE 
+THE ENTIRE SCENE
+
+WATCH FULL VIDEO
+
+Digital twins of objects and humans.
+
+/ STEP 3 - LABEL
+LABELLING AND ANNOTATING MOTION CORRECTLY IS AS IMPORTANT AS CAPTURING IT.
+
+Proprietary taxonomy:
+
+hierarchical categorization
+
+Multi-variant descriptions:
+
+up to 6 different natural language descriptions per motion
+
+Temporal segmentation:
+
+continuous motion split into logical phases with precise timestamps
+
+Pose annotations
+
+Multi-stage label verification
+
+/ STEP 4 - QA
+MULTI-STAGE QUALITY CONTROL BEFORE ANYTHING LEAVES OUR PIPELINE.
+
+Motion precision validation (foot contact, joint angles, physics plausibility)
+
+/ STEP 5 - DELIVERY
+ENTERPRISE-GRADE PACKAGING, 
+READY FOR YOUR PIPELINE
+
+CONTAINS
+
+FORMATS: BVH, FBX, NPZ, CSV, SOMA STANDARD
+
+FULL DOCUMENTATION AND METADATA
+
+VERSIONING AND TRACKING
+
+CUSTOM RETARGETING TO CLIENT SPECIFICATIONS — FILES REGENERATED FROM SCRATCH FOR THE TARGET RIG/FORMAT, FULLY AUTOMATED PIPELINE
+
+EVERY ASSET HAS A UNIQUE ID + FULL PROVENANCE
+
+ONGOING SUPPORT AND DATASET UPDATES AFTER DELIVERY
+
+/ SHOWREEL
+/ CLEAN IP
+100% CLEAN IP ‑ BECAUSE WE BUILD EVERYTHING
+
+When you license BONES data, you get full IP clearance. Enterprise-ready from day one.
+
+/ 01
+
+Full rights secured from every creator
+
+/ 02
+
+Image rights from all performers (GDPR compliant)
+
+/ 03
+
+Full provenance — who, when, where, what
+
+/ 04
+
+We control the entire chain — no third-party data, no scraped content, no gray zones
+
+/ 05
+
+Every asset has a unique ID + full traceability
+
+HOURS CAPTURED
+
+1000+
+
+PERFORMERS
+
+250+
+
+ANIMATION FILES DELIVERED IN LAST QUARTER
+
+10M+
+
+3D SCANS & MODELS
+
+2000+
+
+ACTION LABELS
+
+360K+
+
+DATA VOLUME
+
+65T","{""h1"": ""DESIGNED, CAPTURED, AND LABELED \nIN-HOUSE"", ""og_title"": ""How We Build | Bones Studio"", ""og_description"": ""Designed, Captured, and Labeled In-House"", ""final_url"": ""https://bones.studio/how-we-build""}","[""https://huggingface.co/bones-studio"", ""https://github.com/bones-studio""]","[""https://bones.studio/datasets"", ""https://bones.studio/custom-data/humanoid-robotics"", ""https://bones.studio/custom-data/gaming"", ""https://bones.studio/custom-data/world-models-and-digital-humans""]",False,ok,,2026-03-27T07:11:34.738996+00:00,"/ THE FACILITY
+DESIGNED, CAPTURED, AND LABELED 
+IN-HOUSE
+Every dataset we deliver is built from scratch in our own facility, by our own team, using our own protocols. Full control from concept to delivery.
+
+FULL MULTIMODAL INFRASTRUCTURE
+
+OPTICAL MOTION CAPTURE
+
+FACE CAPTURE
+
+FINGER CAPTURE
+
+REFERENCE CAMERAS
+
+AUDIO
+
+3D SCANNING
+
+DATA PRODUCTION AT SCALE
+
+TWO PARALLEL STAGES
+
+LABELING TEAM
+
+QA TEAM
+
+SET DESIGN
+
+TEAM PERFORMERS DATABASE
+
+MOTION DIRECTORS
+
+BATTLE-TESTED PIPELINE.
+
+6+ YEARS POWERIN"
+58e8cf35e589cc6e,bones/related,https://bones.studio/datasets,AI Datasets | Bones Studio,The Source of Ground-Truth Human Motion & Behavior Data,"/ ENTERPRISE-GRADE · IP-CLEAN · READY TO LICENSE
+THE SOURCE OF GROUND-TRUTH HUMAN 
+MOTION & BEHAVIOR DATA
+Multimodal datasets for Physical AI - from world models to humanoid control.
+
+142,200 motion sequences structured and optimized for humanoid control research. Focused on locomotion, object manipulation, gestures, and everyday human behavior — the motions robots actually need to learn.
+
+WATCH FULL VIDEO
+
+BONES-SEED ‑ Skeletal Everyday Embodied Dataset.
+
+Available in SOMA, Unitree G1 (MuJoCo compatible), and Vicon skeleton formats. Full semantic metadata with up to 6 natural language descriptions per motion and hierarchical categorization. Open source for academic use and qualifying startups. Gated access on Hugging Face.
+
+ACCESS ON HUGGING FACE
+
+LEARN MORE
+
+700+ hours of labeled and annotated human 3D animations. Performed by 170+ physically diverse performers — including professionals like stuntmen, soldiers, and dancers.
+
+WATCH FULL VIDEO
+
+BONES RP01 ‑ Ground Truth at Scale.
+
+Every motion captured in 20+ styles — from emotions to physical conditions. Optical motion capture (Vicon) at 120fps with submillimeter accuracy. Unified skeleton retarget across all files. Available in BVH, FBX. 3 multiview videos per take. Rich metadata with up to 5 descriptions per motion.
+
+RESEARCH PAPER
+
+GEAR SONIC
+
+/ RP 01
+SYSTEMATICALLY DESIGNED TAXONOMY ACROSS 21 CATEGORIES :
+
+When you license BONES data, you get full IP clearance. Enterprise-ready from day one
+
+/ LOCOMOTION
+
+Basic, advanced, unusual, complex actions - from walking to parkour
+
+/ INTERACTION
+
+Objects, manipulation, household, environments - grasping, opening, kitchen tasks
+
+/ COMMUNICATION
+
+Gestures, pointing, consuming - body language, everyday behaviors
+
+/ PERFORMANCE
+
+Dancing, sports, martial arts, stunts, combat - full-body dynamics
+
+/ PROOF
+
+BONES RP1 data powered SONIC - a foundation model for humanoid whole-body control.
+
+The only dataset where 3D motion, video, audio, face capture, and 3D scene reconstruction are synchronized frame-by-frame across the same performance. Not stitched from separate sources — captured together, in one take.
+
+Every take captured simultaneously across all 
+modalities ‑ frame-accurate
+
+The depth to train. The precision to evaluate.wherever your pipeline needs spatial awareness, physics verification, or human behavior understanding.
+
+Skeletal 3D motion
+Full hand articulation
+Face video capture + FACS
+Egocentric stereo vision
+3D body scans & models
+Audio & voice
+8× 4K multi-view video
+Temporal annotations ( action-level )","{""h1"": ""THE SOURCE OF GROUND-TRUTH HUMAN \nMOTION & BEHAVIOR DATA"", ""og_title"": ""AI Datasets | Bones Studio"", ""og_description"": ""The Source of Ground-Truth Human Motion & Behavior Data"", ""final_url"": ""https://bones.studio/datasets""}","[""https://huggingface.co/bones-studio"", ""https://github.com/bones-studio"", ""https://huggingface.co/datasets/bones-studio/seed/"", ""https://nvlabs.github.io/GEAR-SONIC/static/pdf/sonic_paper.pdf"", ""https://nvlabs.github.io/GEAR-SONIC/""]","[""https://bones.studio/datasets/seed"", ""https://bones.studio/custom-data/humanoid-robotics"", ""https://bones.studio/custom-data/gaming"", ""https://bones.studio/custom-data/world-models-and-digital-humans""]",False,ok,,2026-03-27T07:11:45.659471+00:00,"/ ENTERPRISE-GRADE · IP-CLEAN · READY TO LICENSE
+THE SOURCE OF GROUND-TRUTH HUMAN 
+MOTION & BEHAVIOR DATA
+Multimodal datasets for Physical AI - from world models to humanoid control.
+
+142,200 motion sequences structured and optimized for humanoid control research. Focused on locomotion, object manipulation, gestures, and everyday human behavior — the motions robots actually need to learn.
+
+WATCH FULL VIDEO
+
+BONES-SEED ‑ Skeletal Everyday Embodied Dataset.
+
+Available in SOMA, Unitree G1 (MuJoCo c"
+3c1a91ce8e931890,bones/related,https://bones.studio/custom-data/humanoid-robotics,Custom Motion Capture - Humanoid Robotics,"Ground-truth human motion data for training humanoid control policies, imitation learning, and sim-to-real transfer.","/ HUMANOID ROBOTICS
+GROUND-TRUTH HUMAN MOTION DATA FOR TRAINING HUMANOID CONTROL POLICIES, IMITATION LEARNING, AND SIM-TO-REAL TRANSFER.
+Multimodal datasets for Physical AI - from world models to humanoid control
+
+WATCH FULL VIDEO
+
+/ HUMANOID ROBOTICS
+WHY BONES FOR HUMANOID ROBOTICS
+
+From locomotion policies to whole-body control. Data built for the way humanoid robots learn
+
+/ 01
+
+Lab-grade precision from optical motion capture - not estimated from video. The accuracy sim-to-real transfer demands
+
+/ 02
+
+1000+ hours of human motion across multiple categories, from basic locomotion to dexterous manipulation. The breadth your model needs.
+
+/ 03
+
+Custom Human-to-Robot retargeting available
+
+/ 04
+
+Scene-aware data, every object tracked, scanned, and reconstructed in 3D. Full spatial context for manipulation policies
+
+/ 05
+
+Our data powered SONIC - a foundation model for humanoid whole-body control
+
+/ 06
+
+Synchronized multimodal data
+
+/ DATASET · BONES · RP01 ·RP02 · SEED
+NEED DATA DESIGNED FOR YOUR SPECIFIC PIPELINE?
+
+We design datasets tailored to your exact workflow — from data structure and quality to format and scalability. Built to fit your pipeline, not the other way around.
+
+CONTACT US
+
+/ OTHER SERVICES
+CHOOSE THE DATA THAT 
+FITS YOUR WORLD
+/ GAMING
+
+Motion capture, facial animation, voice, and gameplay animations for characters that move and feel real.
+
+LEARN MORE ABOUT
+GAMING
+
+Motion capture, facial animation, voice, and gameplay animations for characters that move and feel real.
+
+/ WORLD MODELS & DIGITAL HUMANS
+
+Full-performance capture with environment-aware motions, 3D scene reconstructions, thousands of objects tracked. Face, voice and behavioral context for spatial awareness and world simulations.
+
+LEARN MORE ABOUT
+WORLD MODELS & DIGITAL HUMANS
+
+Full-performance capture with environment-aware motions, 3D scene reconstructions, thousands of objects tracked. Face, voice and behavioral context for spatial awareness and world simulations.","{""h1"": ""GROUND-TRUTH HUMAN MOTION DATA FOR TRAINING HUMANOID CONTROL POLICIES, IMITATION LEARNING, AND SIM-TO-REAL TRANSFER."", ""og_title"": ""Custom Motion Capture - Humanoid Robotics"", ""og_description"": ""Ground-truth human motion data for training humanoid control policies, imitation learning, and sim-to-real transfer."", ""final_url"": ""https://bones.studio/custom-data/humanoid-robotics""}","[""https://huggingface.co/bones-studio"", ""https://github.com/bones-studio""]","[""https://bones.studio/datasets"", ""https://bones.studio/custom-data/gaming"", ""https://bones.studio/custom-data/world-models-and-digital-humans""]",False,ok,,2026-03-27T07:11:54.645681+00:00,"/ HUMANOID ROBOTICS
+GROUND-TRUTH HUMAN MOTION DATA FOR TRAINING HUMANOID CONTROL POLICIES, IMITATION LEARNING, AND SIM-TO-REAL TRANSFER.
+Multimodal datasets for Physical AI - from world models to humanoid control
+
+WATCH FULL VIDEO
+
+/ HUMANOID ROBOTICS
+WHY BONES FOR HUMANOID ROBOTICS
+
+From locomotion policies to whole-body control. Data built for the way humanoid robots learn
+
+/ 01
+
+Lab-grade precision from optical motion capture - not estimated from video. The accuracy sim-to-real transfer deman"
+3acd5305cefcb897,bones/related,https://bones.studio/custom-data/gaming,Custom Motion Capture - Gaming | Bones Studio,"Full-performance motion capture, facial animation, voice, and gameplay animations for characters that move and feel real.","/ GAMING
+PERFORMANCE CAPTURE AND CHARACTER ANIMATION ‑ TRUSTED BY THE WORLD'S LEADING GAME STUDIOS
+From gameplay animation to full cinematics - your dedicated animation partners from pre-production to delivery.
+
+WATCH FULL VIDEO
+
+/ OUR SERVICES
+MOCAP, ANIMATION, OR FULL TEAM INTEGRATION ‑ WE SCALE TO FIT YOUR PROJECT
+
+Need end-to-end delivery or just a fast shoot? We shape our team and services around your production.
+
+/ 01
+
+Motion and performance capture
+
+/ 02
+
+Experienced motion capture directors for support
+
+/ 03
+
+Senior animation team for gameplay, cinematics and facial animation
+
+/ 04
+
+Cinematic previs services
+
+/ 05
+
+Digital doubles for your gaming project
+
+/ 06
+
+Senior animators to embed into your team
+
+OUR PROJECTS
+/ WHAT WERE WE RESPONSIBLE FOR?
+
+Bones Studio was responsible for gameplay, cinematic and face animation for Cronos: The New Dawn – a pulse-pounding, third-person survival horror game where time is your deadliest weapon.
+
+See our work in the cinematic trailer below, including scenes animated by Bones team!
+
+WATCH TRAILER
+
+Cronos: New Dawn
+
+GAMEPLAY, CINEMATIC AND FACE ANIMATIONS
+
+/ WHAT WERE WE RESPONSIBLE FOR?
+
+Bones delivered casting services with a focus on professional military personnel – especially elite special forces – for motion capture performance and tactical consultations, delivering a hyper-realistic gameplay experience. Result of our cooperation with Tencent is Delta Force – new installment in the iconic series, a modern team-based tactical shooter.
+
+Bones Studio is also responsible for part of the cutscene animations you can see below.
+
+WATCH TRAILER
+
+Delta Force
+
+SPECIAL FORCES CASTING AND MOTION CAPTURE
+
+/ MOCAP · ANIMATION · GAMEPLAY · CINEMATICS · BODY-LEASING
+LET'S TALK ABOUT WHAT YOUR PROJECT NEEDS
+
+Not just a service - a true partner. Share what you're working on and let's build something great together.
+
+CONTACT US
+
+/ OTHER SERVICES
+CHOOSE THE DATA THAT 
+FITS YOUR WORLD
+/ HUMANOID ROBOTICS
+
+Ground-truth human motion data for training humanoid control policies, imitation learning, and sim-to-real transfer.
+
+LEARN MORE ABOUT
+HUMANOID ROBOTICS
+
+Ground-truth human motion data for training humanoid control policies, imitation learning, and sim-to-real transfer.
+
+/ WORLD MODELS & DIGITAL HUMANS
+
+Full-performance capture with environment-aware motions, 3D scene reconstructions, thousands of objects tracked. Face, voice and behavioral context for spatial awareness and world simulations.
+
+LEARN MORE ABOUT
+WORLD MODELS & DIGITAL HUMANS
+
+Full-performance capture with environment-aware motions, 3D scene reconstructions, thousands of objects tracked. Face, voice and behavioral context for spatial awareness and world simulations.","{""h1"": ""PERFORMANCE CAPTURE AND CHARACTER ANIMATION ‑ TRUSTED BY THE WORLD'S LEADING GAME STUDIOS"", ""og_title"": ""Custom Motion Capture - Gaming | Bones Studio"", ""og_description"": ""Full-performance motion capture, facial animation, voice, and gameplay animations for characters that move and feel real."", ""final_url"": ""https://bones.studio/custom-data/gaming""}","[""https://huggingface.co/bones-studio"", ""https://github.com/bones-studio""]","[""https://bones.studio/datasets"", ""https://bones.studio/custom-data/humanoid-robotics"", ""https://bones.studio/custom-data/world-models-and-digital-humans""]",False,ok,,2026-03-27T07:12:04.211144+00:00,"/ GAMING
+PERFORMANCE CAPTURE AND CHARACTER ANIMATION ‑ TRUSTED BY THE WORLD'S LEADING GAME STUDIOS
+From gameplay animation to full cinematics - your dedicated animation partners from pre-production to delivery.
+
+WATCH FULL VIDEO
+
+/ OUR SERVICES
+MOCAP, ANIMATION, OR FULL TEAM INTEGRATION ‑ WE SCALE TO FIT YOUR PROJECT
+
+Need end-to-end delivery or just a fast shoot? We shape our team and services around your production.
+
+/ 01
+
+Motion and performance capture
+
+/ 02
+
+Experienced motion capture direct"
