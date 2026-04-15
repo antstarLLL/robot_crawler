@@ -1,0 +1,2 @@
+task_id,source_type,status,entry_id,target_url,local_path,total_size,downloaded_size,retry_count,last_error,meta,created_at,updated_at
+HUGGINGFACE:b81a3c1ad11f9327166dc07b,HUGGINGFACE,PENDING,a3289ea7b43444f6,https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets,,0,0,0,,"{'target_name': 'web_pick', 'page_title': '', 'source_url': 'https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets', 'candidate_hosting_urls': ['https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets']}",2026-04-01T05:57:28.148083,2026-04-01T05:57:28.148087

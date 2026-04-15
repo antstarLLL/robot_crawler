@@ -1,7 +1,15 @@
-playwright
 beautifulsoup4
 pandas
 loguru
 gradio
 pyyaml
 huggingface_hub
+datasets
+PyGithub
+requests
+sqlalchemy
+boto3
+psycopg2-binary
+streamlit
+gdown
+tqdm

@@ -1,0 +1,2 @@
+# 使用 --playwright 做浏览器深度爬取时安装：pip install -r requirements-legacy.txt
+playwright>=1.40.0

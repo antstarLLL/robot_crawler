@@ -1,0 +1,2 @@
+entry_id,target_name,source_url,page_title,meta_description,readme_text,extra_metadata,candidate_hosting_urls,related_page_urls,selected_for_deep,fetch_status,fetch_notes,fetched_at_utc,readme_preview
+32318cfd4db36705,api,https://libero-project.github.io/main.html,,,,{},[],[],False,Error,No API match and no extractable hosting hints,2026-04-01T02:32:37.007511+00:00,

@@ -134,6 +134,7 @@ class CrawlerUI(tk.Tk):
                 sys.executable,
                 "-u",
                 str(main_py),
+                "--playwright",
                 "--targets",
                 "none",
                 "--url",

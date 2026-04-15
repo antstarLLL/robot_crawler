@@ -1,1 +1,0 @@
-{"target_name": "bones", "source_url": "https://bones.studio/how-we-build", "jump_path": ["https://bones.studio/how-we-build"], "final_download_url": null, "status": "Error", "notes": "Unhandled exception: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://huggingface.co/bones-studio\", waiting until \"domcontentloaded\"\n"}

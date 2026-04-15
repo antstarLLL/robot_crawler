@@ -1,0 +1,41 @@
+# Robot Dataset Downloader — 示例配置（可用 --config 覆盖路径）
+
+max_depth: 3
+concurrency: 3
+navigation_timeout_ms: 45000
+headless: true
+
+# 下载管线
+download_concurrency: 3
+max_retries: 2
+backoff_seconds: 2
+network_retry_sleep_seconds: 30
+min_free_disk_gb: 10
+download_db_path: "./outputs/download_tasks.db"
+download_data_dir: "./data"
+
+# 每行一个 token 的可选文件路径（也可用环境变量 HF_TOKEN / GITHUB_TOKEN）
+hf_token_file: ""
+github_token_file: ""
+
+hf_tokens: []
+github_tokens: []
+
+# Ceph / DataLake（默认开启入湖）
+# - ceph_enable=true 时：下载完成后上传到 Ceph（RGW S3 或 CephFS）并把文件级元数据写入 PostgreSQL 的 datasets_catalog
+# - 连接信息可写在这里，也可用环境变量（与 database/datalake_manager.py 一致）
+ceph_enable: true
+ceph_protocol: "cephfs"      # "s3" | "cephfs"
+ceph_remove_local: false     # 上传成功后是否删除本地文件/目录（节省磁盘）
+
+# 以下字段留空表示从环境变量读取（PG_* / CEPH_*）
+pg_user: ""
+pg_password: ""
+pg_host: ""
+pg_port: ""
+pg_db: ""
+ceph_bucket: ""
+ceph_region: ""
+ceph_endpoints: ""           # 逗号分隔
+ceph_access_key: ""
+ceph_secret_key: ""
