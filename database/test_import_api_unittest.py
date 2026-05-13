@@ -35,6 +35,17 @@ class TestImportApi(unittest.TestCase):
             self.assertEqual(rl.status_code, 200)
             self.assertEqual(rl.json().get("path"), str(Path(td).resolve()))
 
+            mk = client.post("/import/paths/mkdir", json={"parent": td, "name": "batch_a"})
+            self.assertEqual(mk.status_code, 200)
+            self.assertTrue(mk.json().get("ok"))
+            self.assertTrue(mk.json().get("created"))
+            mk2 = client.post("/import/paths/mkdir", json={"parent": td, "name": "batch_b"})
+            self.assertEqual(mk2.status_code, 200)
+            self.assertTrue(mk2.json().get("created"))
+            mk_idem = client.post("/import/paths/mkdir", json={"parent": td, "name": "batch_a"})
+            self.assertEqual(mk_idem.status_code, 200)
+            self.assertFalse(mk_idem.json().get("created"))
+
 
 if __name__ == "__main__":
     unittest.main()

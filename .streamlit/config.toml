@@ -1,2 +1,3 @@
 [server]
-maxUploadSize = 51200
+# 与 IDE 根目录 .streamlit 一致：单文件上传上限（MB），避免 dashboard 从子目录启动时仍受旧默认限制。
+maxUploadSize = 2000000

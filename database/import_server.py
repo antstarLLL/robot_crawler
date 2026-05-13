@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -17,6 +18,12 @@ from robot_crawler.database.import_service import ImportConfig, get_import_manag
 app = FastAPI(title="Local Import Server", version="0.1.0")
 _CEPHFS_FIXED_ROOT = "/home/ubuntu/cephfs/Robotdata"
 _UPLOAD_META_DIR = Path(_CEPHFS_FIXED_ROOT) / ".uploads"
+
+# 浏览器直传完成后，把 final_path 列表暂存，供看板「合并直传路径」拉取（短时 TTL）
+_BROWSER_PATH_SYNC_LOCK = threading.Lock()
+_BROWSER_PATH_SYNC: Dict[str, tuple[float, List[str]]] = {}
+_BROWSER_PATH_SYNC_TTL_SEC = 3600
+_BROWSER_PATH_MAX_ITEMS = 2000
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,10 +54,25 @@ class ValidatePathRequest(BaseModel):
     require_write: bool = Field(default=False)
 
 
+class MkdirRequest(BaseModel):
+    """在已存在且可写的目录下创建单级子目录（可重复调用）。"""
+
+    parent: str
+    name: str
+
+
 class ProtocolTestRequest(BaseModel):
     storage_protocol: str = Field(default="auto")
     bucket: str = Field(default="")
     cephfs_root: str = Field(default="")
+
+
+class BrowserPathSyncRequest(BaseModel):
+    """看板内嵌 JS 直传完成后，将绝对路径登记到短时缓存，供 Python 拉取并写入待导入列表。"""
+
+    token: str = Field(default="")
+    paths: List[str] = Field(default_factory=list)
+
 
 class CephFsUploadInitRequest(BaseModel):
     filename: str
@@ -131,6 +153,35 @@ def _is_under_allowed(p: Path) -> bool:
     return False
 
 
+def _validate_stored_ceph_paths(paths: List[str]) -> List[str]:
+    """仅接受落在固定 CephFS 根下的绝对路径，防止任意字符串写入待导入列表。"""
+    try:
+        root = Path(_CEPHFS_FIXED_ROOT).resolve()
+    except Exception:
+        root = Path(_CEPHFS_FIXED_ROOT).expanduser()
+    prefix = str(root).rstrip("/") + "/"
+    root_s = str(root).rstrip("/")
+    out: List[str] = []
+    for raw in paths:
+        s = (raw or "").strip()
+        if not s:
+            continue
+        try:
+            p = Path(s).expanduser().resolve()
+        except Exception:
+            continue
+        ps = str(p)
+        if ps == root_s or ps.startswith(prefix):
+            out.append(ps)
+    return out
+
+
+def _browser_sync_cull_expired(now: float) -> None:
+    dead = [k for k, (exp, _) in _BROWSER_PATH_SYNC.items() if exp < now]
+    for k in dead:
+        _BROWSER_PATH_SYNC.pop(k, None)
+
+
 def _detect_protocol(storage_protocol: str, *, cephfs_root: str) -> str:
     p = (storage_protocol or "").strip().lower()
     if p and p != "auto":
@@ -145,14 +196,43 @@ def _detect_protocol(storage_protocol: str, *, cephfs_root: str) -> str:
     return "s3"
 
 
+@app.post("/import/browser-upload/register")
+def browser_path_register(req: BrowserPathSyncRequest) -> Dict[str, Any]:
+    token = (req.token or "").strip()
+    if len(token) < 16:
+        raise HTTPException(status_code=400, detail="invalid token")
+    paths = _validate_stored_ceph_paths(list(req.paths or []))
+    if len(paths) > _BROWSER_PATH_MAX_ITEMS:
+        raise HTTPException(status_code=400, detail="too many paths")
+    now = time.time()
+    with _BROWSER_PATH_SYNC_LOCK:
+        _browser_sync_cull_expired(now)
+        _BROWSER_PATH_SYNC[token] = (now + _BROWSER_PATH_SYNC_TTL_SEC, paths)
+    return {"ok": True, "accepted": len(paths)}
+
+
+@app.get("/import/browser-upload/session/{token}")
+def browser_path_pull(token: str) -> Dict[str, Any]:
+    now = time.time()
+    with _BROWSER_PATH_SYNC_LOCK:
+        _browser_sync_cull_expired(now)
+        pair = _BROWSER_PATH_SYNC.pop((token or "").strip(), None)
+    if not pair:
+        raise HTTPException(status_code=404, detail="no pending paths for this token")
+    exp, paths = pair
+    if now > exp:
+        raise HTTPException(status_code=404, detail="expired")
+    return {"paths": paths}
+
+
 @app.get("/healthz")
 def healthz() -> Dict[str, Any]:
     mgr = get_import_manager()
     return {"ok": True, "pg_dsn": mgr.pg.dsn}
 
 
-@app.post("/import/tasks")
-def create_task(req: CreateImportTaskRequest) -> Dict[str, Any]:
+def execute_create_import_task(req: CreateImportTaskRequest) -> Dict[str, Any]:
+    """创建并启动导入任务（REST 与看板内直连共用同一实现）。"""
     mgr = get_import_manager()
     proto = _detect_protocol(req.storage_protocol, cephfs_root=req.cephfs_root)
     fixed_root = _CEPHFS_FIXED_ROOT
@@ -175,6 +255,11 @@ def create_task(req: CreateImportTaskRequest) -> Dict[str, Any]:
     )
     mgr.start_task(task_id)
     return {"task_id": task_id}
+
+
+@app.post("/import/tasks")
+def create_task(req: CreateImportTaskRequest) -> Dict[str, Any]:
+    return execute_create_import_task(req)
 
 
 @app.get("/import/tasks")
@@ -306,6 +391,51 @@ def list_path(path: str) -> Dict[str, Any]:
     return {"path": str(rp), "items": items, "allowed_roots": [str(x) for x in _allowed_roots()]}
 
 
+@app.post("/import/paths/mkdir")
+def mkdir_under_parent(req: MkdirRequest) -> Dict[str, Any]:
+    """
+    在 parent 下创建名为 name 的单级目录。
+    - name 不得包含路径分隔符或 ..，避免穿越。
+    - 目录已存在时返回 ok、created=false（幂等）。
+    """
+    raw_parent = (req.parent or "").strip()
+    name = (req.name or "").strip()
+    if not raw_parent:
+        raise HTTPException(status_code=400, detail="empty parent")
+    if not name or name in (".", ".."):
+        raise HTTPException(status_code=400, detail="invalid name")
+    if "/" in name or "\\" in name:
+        raise HTTPException(status_code=400, detail="name must be single path segment")
+
+    p = Path(raw_parent).expanduser()
+    try:
+        rp = p.resolve()
+    except Exception:
+        rp = p
+    if not _is_under_allowed(rp):
+        raise HTTPException(status_code=403, detail="path not allowed")
+    if not rp.exists() or not rp.is_dir():
+        raise HTTPException(status_code=404, detail="parent not a directory")
+    if not os.access(str(rp), os.W_OK):
+        raise HTTPException(status_code=403, detail="parent not writable")
+
+    child = (rp / name).resolve()
+    try:
+        child.relative_to(rp)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="path traversal blocked")
+    if not _is_under_allowed(child):
+        raise HTTPException(status_code=403, detail="target not allowed")
+
+    if child.exists():
+        if not child.is_dir():
+            raise HTTPException(status_code=409, detail="exists but not a directory")
+        return {"ok": True, "path": str(child), "created": False}
+
+    child.mkdir(parents=False, exist_ok=False)
+    return {"ok": True, "path": str(child), "created": True}
+
+
 @app.post("/upload/cephfs/init", response_model=CephFsUploadInitResponse)
 def cephfs_upload_init(req: CephFsUploadInitRequest) -> CephFsUploadInitResponse:
     root = Path(_CEPHFS_FIXED_ROOT).expanduser()
@@ -314,7 +444,8 @@ def cephfs_upload_init(req: CephFsUploadInitRequest) -> CephFsUploadInitResponse
     if not os.access(str(root), os.W_OK):
         raise HTTPException(status_code=500, detail=f"cephfs root not writable: {root}")
 
-    filename = Path((req.filename or "").strip()).name
+    # 支持「选文件夹」直传：客户端可传含子目录的相对路径（经 _safe_relpath 规范化，防穿越）
+    filename = _safe_relpath((req.filename or "").strip())
     if not filename:
         raise HTTPException(status_code=400, detail="empty filename")
     rel = _safe_relpath(req.subdir, filename)

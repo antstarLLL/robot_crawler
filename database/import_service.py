@@ -497,8 +497,15 @@ class ImportManager:
                 task = session.get(ImportTaskModel, task_id)
                 if not task:
                     return
-                if task.status in ("COMPLETED", "FAILED", "CANCELED"):
+                # 仅终态任务不再调度；FAILED/RUNNING/PENDING 允许再次进入（断点续跑 / 恢复）
+                if task.status in ("COMPLETED", "CANCELED"):
                     return
+                # 新 worker 接管时，清理上次异常退出留在 RUNNING 的条目，避免永远不被轮询
+                session.execute(
+                    update(ImportTaskItemModel)
+                    .where(ImportTaskItemModel.task_id == task_id, ImportTaskItemModel.status == "RUNNING")
+                    .values(status="PENDING", last_error="", started_at=None)
+                )
                 session.execute(
                     update(ImportTaskModel)
                     .where(ImportTaskModel.task_id == task_id)
