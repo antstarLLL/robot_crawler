@@ -476,6 +476,30 @@ class ImportManager:
                 for r in rows
             ]
 
+    def list_logs_incremental(self, task_id: str, *, after_id: int = 0, limit: int = 500) -> List[Dict[str, Any]]:
+        """返回 id > after_id 的日志行，按 id 升序，供 SSE / 轮询增量拉取。"""
+        lim = max(1, min(2000, int(limit)))
+        aid = max(0, int(after_id))
+        with self.pg.SessionLocal() as session:
+            rows = (
+                session.scalars(
+                    select(ImportTaskLogModel)
+                    .where(ImportTaskLogModel.task_id == task_id, ImportTaskLogModel.id > aid)
+                    .order_by(ImportTaskLogModel.id.asc())
+                    .limit(lim)
+                )
+                .all()
+            )
+            return [
+                {
+                    "id": int(r.id),
+                    "level": r.level,
+                    "message": r.message,
+                    "created_at": r.created_at.isoformat() if r.created_at else "",
+                }
+                for r in rows
+            ]
+
     def _should_throttle(self) -> bool:
         try:
             load1 = os.getloadavg()[0]

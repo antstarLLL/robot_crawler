@@ -131,8 +131,10 @@ mkdir -p /home/ubuntu/cephfs/Robotdata
 | `STREAMLIT_SERVER_MAX_UPLOAD_SIZE` | `51200` | Streamlit 上传大小限制，单位 MB |
 | `PRESIGN_EXPIRES_SECONDS` | `3600` | S3 直链默认过期时间 |
 | `PRESIGN_BULK_MAX` | `50` | 批量生成直链上限 |
-
-## 4. 启动 SOP
+| `MIDPLATFORM_RUN_LOG` | `1` | 一键启动是否将子进程输出落盘到 `logs/midplatform_run/`（`0`/`false`/`no`/`off` 关闭） |
+| `MIDPLATFORM_RUN_LOG_DIR` | `<项目根>/logs/midplatform_run` | 运行日志根目录 |
+| `MIDPLATFORM_AUTO_PIP` | `1` | 一键启动前若缺常用依赖，则用**当前** `python -m pip` 自动安装 `database/requirements.txt`；`0`/`false`/`no`/`off` 则仅报错并提示手动安装 |
+| `MIDPLATFORM_BFF_DEBUG` | `0` | 设为 `1`/`true`/`yes`/`on` 时，`GET /api/health` 额外返回 `bff_module_file`、`overview_route_count`，用于确认 BFF 是否加载本仓库 `bff_app.py` |
 
 ### 4.1 推荐启动方式
 
@@ -146,8 +148,10 @@ python database/start_midplatform.py
 
 该脚本会自动：
 
-- 清理 `8501/9000/9002/9003` 端口占用
-- 启动 Download Server、Import Server、Auth Server、Dashboard
+- （若已安装 **Node.js + npm** 且存在 `frontend/package.json`）在同一进程树内启动 **Vite 开发服务器**（默认 `http://127.0.0.1:5173`，与 `MIDPLATFORM_HOST` 同 `--host`）；无需另开终端。不需要前端时设 **`MIDPLATFORM_VITE=0`**。首次请先执行 `cd frontend && npm install`。
+- 启动 Download Server、Import Server、BFF（默认 `9003`）、Dashboard（Streamlit）
+- （默认）将各子进程标准输出写入 **`logs/midplatform_run/<会话时间>/`** 多个 `.log` 文件，并镜像到终端；保留约 **24 小时**（可调）。详见 **4.4** 与 `docs/midplatform-run-log.md`。不需要落盘时设 **`MIDPLATFORM_RUN_LOG=0`**。
+- （默认）若当前 Python 环境缺少一键启动常用依赖，会自动执行 **`python -m pip install -r database/requirements.txt`**（与 `MIDPLATFORM_AUTO_PIP` 一致；请始终用项目 venv 的 `python` 运行本脚本）。不需要自动安装时设 **`MIDPLATFORM_AUTO_PIP=0`**。
 - 自动补齐：
   - `CEPHFS_DOWNLOAD_BASE_URL`
   - `IMPORT_SERVER_BASE_URL`
@@ -157,24 +161,39 @@ python database/start_midplatform.py
 
 默认访问入口：
 
-- Dashboard: `http://<服务器IP>:8501`
+- **React 数据中台（Vite）**：`http://<服务器IP>:5173`（由一键脚本拉起；端口可用 `MIDPLATFORM_VITE_PORT` 修改）
+- Dashboard（Streamlit）: `http://<服务器IP>:8501`
 - Download Server: `http://<服务器IP>:9000`
 - Import Server: `http://<服务器IP>:9002`
-- Auth Server: `http://<服务器IP>:9003`
+- BFF（资产预览等）: `http://<服务器IP>:9003`
+- Auth Server（若单独配置）: 以实际 `AUTH_BASE_URL` 为准（本仓库一键脚本默认不启动 Auth，与 BFF 端口勿冲突）
+
+### 4.2.1 React 页中的「数据」从哪来
+
+- **总览 / 资产检索** 的数字与表格：均来自 PostgreSQL **`datasets_catalog`**（以及总览里的聚合 SQL），由 **BFF**（默认 `:9003`，路径前缀 `/api/`）读取；与 Streamlit 看板使用同一套库表。
+- 若页面上**指标为 0、列表为空**且接口状态为「正常」，通常表示 **库中尚未写入资产**，请使用「自动化入库 → 从 CephFS 扫描落库」或「本地路径导入」完成登记后再刷新。
+- 若顶部 **BFF / Import 状态为「失败」**：请确认已执行 `python database/start_midplatform.py`（或等价方式）且本机可访问 `127.0.0.1:9002/9003`；从**另一台电脑**用浏览器打开时，Vite 开发代理在服务器侧，一般仍可工作；若直连静态构建则需自行配置反向代理。
+- 若使用 **`npm run preview`** 预览构建产物：仓库内 `vite.config.ts` 已为 **`preview` 配置与 `server` 相同的代理**（`/api`→BFF、`/import` `/upload`→Import）；未配置时会出现总览等 **`/api/*` 返回 Not Found**。
+- **端口与代理**：`vite.config.ts` 从环境变量 **`BFF_PORT`**（默认 `9003`）、**`IMPORT_SERVER_PORT`**（默认 `9002`）生成代理目标。单独运行 `npm run dev` 时若改过一键启动里的端口，请在 `frontend/` 下提供同名变量（可复制 `frontend/.env.example` 为 `.env`）。**一键启动脚本**会向 Vite 子进程写入上述变量，与 uvicorn 实际监听端口保持一致。
 
 ### 4.3 健康检查
 
 ```bash
 curl http://127.0.0.1:9000/healthz
 curl http://127.0.0.1:9002/healthz
-curl http://127.0.0.1:9003/healthz
+curl http://127.0.0.1:9003/api/health
 ```
 
 预期结果：
 
 - `9000` 返回 `{"ok": true, "cephfs_root": "..."}`
 - `9002` 返回 `{"ok": true, "pg_dsn": "..."}`
-- `9003` 返回 `{"ok": true}`
+- `9003` 返回 `{"ok": true, "service": "midplatform-bff"}`（路径为 **`/api/health`**，不是 `/healthz`）
+
+### 4.4 运行日志与问题修复文档
+
+- **运行日志（落盘，默认保留 1 天）**：由 `database/start_midplatform.py` 在启用 `MIDPLATFORM_RUN_LOG`（默认开启）时写入项目下 `logs/midplatform_run/`。路径、环境变量、清理策略与排查示例见 **`docs/midplatform-run-log.md`**（与脚本行为同步维护）。
+- **问题修复记录**：已知缺陷与修复要点汇总在 **`docs/midplatform-issue-fixes.md`**；修复影响用户可见行为的问题后，请在该表追加一行，并在本节或 SOP 第 9 章按需互链。
 
 ## 5. 标准操作流程
 
@@ -475,7 +494,7 @@ curl -X POST http://127.0.0.1:9002/import/tasks \
 ```bash
 curl http://127.0.0.1:9000/healthz
 curl http://127.0.0.1:9002/healthz
-curl http://127.0.0.1:9003/healthz
+curl http://127.0.0.1:9003/api/health
 ```
 
 建议 SQL：
@@ -497,6 +516,12 @@ FROM datasets_catalog
 GROUP BY dataset_name
 ORDER BY total_bytes DESC;
 ```
+
+### 8.1 一键启动运行日志
+
+- 每次执行 `python database/start_midplatform.py` 会在 `logs/midplatform_run/<会话时间戳>/` 下生成各子进程日志文件（默认保留约 24 小时，启动前按目录 `mtime` 清理更早的会话）。
+- 排障：`tail -f logs/midplatform_run/<最新会话>/bff.log` 等；完整说明见 **`docs/midplatform-run-log.md`**。
+- 已登记的缺陷修复履历见 **`docs/midplatform-issue-fixes.md`**（与代码变更同步更新）。
 
 ## 9. 常见故障与处理
 
@@ -591,6 +616,23 @@ chmod u+w /home/ubuntu/cephfs/Robotdata
 ```bash
 pip install -r requirements.txt -r database/requirements.txt fastapi uvicorn
 ```
+
+### 9.8 React 或 curl 出现 `/api/overview/*` 404（`/api/health` 却为 200）
+
+说明请求打到了某个 **uvicorn**，但该进程里加载的 **不是**当前仓库里带 `GET /api/overview/*` 的 `bff_app.py`（常见：旧进程未退出、PYTHONPATH 指到别处、或 `pip install` 了旧版 `robot_crawler` 覆盖了源码）。
+
+处理：
+
+1. **看 BFF 启动日志**：新版本在启动时会打一行  
+   `midplatform-bff: module_file=... /api/overview* routes=3`  
+   若 `routes=0` 或路径不在你的本仓库，说明加载错模块。
+2. **查 OpenAPI**（将端口换成你的 `BFF_PORT`）：  
+   `curl -s http://127.0.0.1:9003/openapi.json | grep -o '"/api/overview[^"]*"'`  
+   应能看到 `"/api/overview/summary"` 等；若为空，当前 9003 上的进程不是本仓库 BFF。
+3. **临时自检**（启动 BFF 前设置 `MIDPLATFORM_BFF_DEBUG=1`）：  
+   `curl -s "http://127.0.0.1:9003/api/health"`  
+   响应里会多出 `bff_module_file`、`overview_route_count`，用于确认实际加载的文件与路由数量。
+4. **处理**：结束占用该端口的旧 `uvicorn`；用一键启动或显式 `PYTHONPATH=<含本仓库的 IDE 根>` 再启 BFF；避免在旧虚拟环境里残留同名包与源码混用。
 
 ## 10. 推荐使用方式
 

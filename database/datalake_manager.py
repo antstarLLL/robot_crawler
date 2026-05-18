@@ -10,9 +10,15 @@ import random
 from pathlib import Path
 from typing import Any, Callable, Optional, Tuple
 
-import boto3
-from botocore.config import Config
-from botocore.exceptions import ClientError
+try:
+    import boto3
+    from botocore.config import Config
+    from botocore.exceptions import ClientError
+except ImportError:  # 允许仅 CephFS/本机导入场景在未装 boto3 时仍能 import 本模块
+    boto3 = None  # type: ignore[assignment,misc]
+    Config = None  # type: ignore[assignment,misc]
+    ClientError = None  # type: ignore[assignment,misc]
+
 from sqlalchemy import create_engine, text
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
@@ -34,7 +40,13 @@ def _env(name: str, default: str = "") -> str:
     return v.strip() if isinstance(v, str) else default
 
 
-class DataLakeManager:
+def _require_boto3() -> None:
+    if boto3 is None or Config is None:
+        raise ImportError(
+            "未安装 boto3/botocore，无法使用 RGW(S3)。请执行: pip install 'boto3>=1.34.0' "
+            "（或 pip install -r database/requirements.txt）。仅使用 CephFS 本地导入时，"
+            "安装该依赖后 Import Server 才能完整启动。"
+        )
     """多 RGW 节点软负载（随机探测可用端点）+ 上传失败时切换端点重试。"""
 
     def __init__(
@@ -93,6 +105,8 @@ class DataLakeManager:
         secret_key: str,
         region: str,
     ):
+        _require_boto3()
+        assert Config is not None and boto3 is not None
         cfg = Config(
             retries={"max_attempts": 3, "mode": "standard"},
             signature_version="s3v4",
@@ -187,8 +201,11 @@ class DataLakeManager:
             try:
                 try:
                     client.head_bucket(Bucket=self.bucket)
-                except ClientError:
-                    client.create_bucket(Bucket=self.bucket)
+                except Exception as be:
+                    if ClientError is not None and isinstance(be, ClientError):
+                        client.create_bucket(Bucket=self.bucket)
+                    else:
+                        raise
                 client.upload_file(local_path, self.bucket, s3_key)
                 self.s3_client = client
                 self._current_endpoint = ep
@@ -420,6 +437,7 @@ def connect_rgw_from_env(
     建立可用的 S3 兼容客户端（与 DataLakeManager 相同的探测逻辑）。
     不初始化数据库，供 Streamlit 等仅查看 Ceph 状态时使用。
     """
+    _require_boto3()
     ak = (access_key if access_key is not None else _env("CEPH_ACCESS_KEY", ""))
     sk = (secret_key if secret_key is not None else _env("CEPH_SECRET_KEY", ""))
     if not ak or not sk:
@@ -447,9 +465,9 @@ def head_bucket_status(client: Any, bucket: str) -> Tuple[bool, Optional[str]]:
     try:
         client.head_bucket(Bucket=bucket)
         return True, None
-    except ClientError as e:
-        return False, e.response.get("Error", {}).get("Message") or str(e)
     except Exception as e:
+        if ClientError is not None and isinstance(e, ClientError):
+            return False, e.response.get("Error", {}).get("Message") or str(e)
         return False, str(e)
 
 

@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
 import threading
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, AsyncIterator, Dict, List, Optional
 
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from robot_crawler.database.import_service import ImportConfig, get_import_manager
@@ -231,6 +233,12 @@ def healthz() -> Dict[str, Any]:
     return {"ok": True, "pg_dsn": mgr.pg.dsn}
 
 
+@app.get("/import/healthz")
+def import_healthz() -> Dict[str, Any]:
+    """与 `/healthz` 相同；便于经 Vite 前缀 `/import` 代理做健康检查（浏览器请求 `/import/healthz`）。"""
+    return healthz()
+
+
 def execute_create_import_task(req: CreateImportTaskRequest) -> Dict[str, Any]:
     """创建并启动导入任务（REST 与看板内直连共用同一实现）。"""
     mgr = get_import_manager()
@@ -298,9 +306,43 @@ def resume(task_id: str) -> Dict[str, Any]:
 
 
 @app.get("/import/tasks/{task_id}/logs")
-def logs(task_id: str, limit: int = 200) -> List[Dict[str, Any]]:
+def logs(task_id: str, limit: int = 200, after_id: int = 0) -> List[Dict[str, Any]]:
     mgr = get_import_manager()
+    if int(after_id) > 0:
+        return mgr.list_logs_incremental(task_id, after_id=int(after_id), limit=limit)
     return mgr.list_logs(task_id, limit=limit)
+
+
+@app.get("/import/tasks/{task_id}/logs/stream")
+async def logs_stream(task_id: str, after_id: int = 0) -> StreamingResponse:
+    """
+    SSE：增量推送 import_task_logs。数据源为 PG 追加行（非子进程原始 stdout）。
+    客户端应先拉历史 GET /logs，再以最后一条 id 作为 after_id 连接本接口。
+    """
+
+    mgr = get_import_manager()
+    if not mgr.get_task(task_id):
+        raise HTTPException(status_code=404, detail="task not found")
+
+    async def event_gen() -> AsyncIterator[bytes]:
+        last_id = max(0, int(after_id))
+        while True:
+            rows = mgr.list_logs_incremental(task_id, after_id=last_id, limit=500)
+            for row in rows:
+                last_id = max(last_id, int(row["id"]))
+                yield f"data: {json.dumps(row, ensure_ascii=False)}\n\n".encode("utf-8")
+            t = mgr.get_task(task_id)
+            st = (t or {}).get("status") or ""
+            if st in ("COMPLETED", "FAILED", "CANCELED"):
+                if not rows:
+                    yield f"data: {json.dumps({'event': 'terminal', 'status': st}, ensure_ascii=False)}\n\n".encode(
+                        "utf-8"
+                    )
+                    break
+            await asyncio.sleep(0.35)
+
+    headers = {"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
+    return StreamingResponse(event_gen(), media_type="text/event-stream", headers=headers)
 
 
 @app.get("/import/protocols")

@@ -46,6 +46,14 @@ class TestImportApi(unittest.TestCase):
             self.assertEqual(mk_idem.status_code, 200)
             self.assertFalse(mk_idem.json().get("created"))
 
+    def test_logs_stream_not_found(self):
+        from fastapi.testclient import TestClient
+        from robot_crawler.database.import_server import app
+
+        client = TestClient(app)
+        r = client.get("/import/tasks/imp_nonexistent99999999/logs/stream")
+        self.assertEqual(r.status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()
